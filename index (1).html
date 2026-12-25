@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Chelsea</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background: #050506;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 932px;
+      background: #000;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    @media (min-width: 520px) {
+      .stage {
+        height: 92dvh;
+        border-radius: 42px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      }
+    }
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0s linear 0.36s;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      will-change: opacity, transform;
+    }
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0s;
+    }
+    .screen img.bg {
+      width: 100%;
+      min-height: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .hit {
+      position: absolute;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+    /* 1. Lockscreen: HANYA gembok di bawah */
+    #hit-padlock {
+      left: 41%;
+      bottom: 8.2%;
+      width: 18%;
+      height: 8.5%;
+      border-radius: 999px;
+    }
+    /* 2. Passcode: 4 dots menyala + keypad 0-9 */
+    .dots {
+      position: absolute;
+      top: 30.6%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 22px;
+      pointer-events: none;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.8px solid rgba(255, 255, 255, 0.92);
+      background: transparent;
+      transition: background 0.14s ease, transform 0.14s ease, border-color 0.14s ease;
+    }
+    .dot.filled {
+      background: #e11d58;
+      border-color: #e11d58;
+      transform: scale(1.12);
+    }
+    .dots.shake {
+      animation: shake 0.32s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(-50%); }
+      25% { transform: translateX(calc(-50% - 10px)); }
+      75% { transform: translateX(calc(-50% + 10px)); }
+    }
+    .key {
+      position: absolute;
+      width: 21%;
+      height: 9.6%;
+      border-radius: 999px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+    .key:active {
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(0.95);
+    }
+    /* Baris 1: 1, 2, 3 */
+    .k1 { top: 37.6%; left: 14.5%; }
+    .k2 { top: 37.6%; left: 39.5%; }
+    .k3 { top: 37.6%; left: 64.5%; }
+    /* Baris 2: 4, 5, 6 */
+    .k4 { top: 49.4%; left: 14.5%; }
+    .k5 { top: 49.4%; left: 39.5%; }
+    .k6 { top: 49.4%; left: 64.5%; }
+    /* Baris 3: 7, 8, 9 */
+    .k7 { top: 61.2%; left: 14.5%; }
+    .k8 { top: 61.2%; left: 39.5%; }
+    .k9 { top: 61.2%; left: 64.5%; }
+    /* Baris 4: 0 */
+    .k0 { top: 73.0%; left: 39.5%; }
+
+    /* 3. Home Hub: HANYA hati hitam di widget Notes */
+    #hit-heart {
+      left: 36%;
+      top: 44.5%;
+      width: 28%;
+      height: 12.5%;
+      border-radius: 24px;
+    }
+    /* 4. Notes: HANYA "< Notes" di kiri atas */
+    #hit-back {
+      left: 2%;
+      top: 3.2%;
+      width: 28%;
+      height: 6.5%;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Interactive gift">
+    <!-- 1. Lockscreen -->
+    <section id="s-lock" class="screen active">
+      <img class="bg" src="lockscreen.jpg" alt="Lockscreen" decoding="async" />
+      <button id="hit-padlock" class="hit" type="button" aria-label="Unlock"></button>
+    </section>
+
+    <!-- 2. Passcode (2026) -->
+    <section id="s-pass" class="screen">
+      <img class="bg" src="passcode.jpg" alt="Passcode" decoding="async" />
+      <div id="dots" class="dots" aria-hidden="true">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <button class="key k1" data-key="1" type="button" aria-label="1"></button>
+      <button class="key k2" data-key="2" type="button" aria-label="2"></button>
+      <button class="key k3" data-key="3" type="button" aria-label="3"></button>
+      <button class="key k4" data-key="4" type="button" aria-label="4"></button>
+      <button class="key k5" data-key="5" type="button" aria-label="5"></button>
+      <button class="key k6" data-key="6" type="button" aria-label="6"></button>
+      <button class="key k7" data-key="7" type="button" aria-label="7"></button>
+      <button class="key k8" data-key="8" type="button" aria-label="8"></button>
+      <button class="key k9" data-key="9" type="button" aria-label="9"></button>
+      <button class="key k0" data-key="0" type="button" aria-label="0"></button>
+    </section>
+
+    <!-- 3. Home Hub -->
+    <section id="s-home" class="screen">
+      <img class="bg" src="homehub.jpg" alt="Home Hub" decoding="async" />
+      <button id="hit-heart" class="hit" type="button" aria-label="Open Notes"></button>
+    </section>
+
+    <!-- 4. Notes -->
+    <section id="s-notes" class="screen">
+      <img class="bg" src="notes.jpg" alt="Notes" decoding="async" />
+      <button id="hit-back" class="hit" type="button" aria-label="Back to Home"></button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TARGET_PIN = "2026";
+      const screens = {
+        lock: document.getElementById("s-lock"),
+        pass: document.getElementById("s-pass"),
+        home: document.getElementById("s-home"),
+        notes: document.getElementById("s-notes")
+      };
+      const dotsEl = document.getElementById("dots");
+      const dots = Array.from(dotsEl.querySelectorAll(".dot"));
+
+      let pin = "";
+      let locked = false;
+
+      // Preload semua gambar di background biar transisi gak patah
+      ["lockscreen.jpg", "passcode.jpg", "homehub.jpg", "notes.jpg"].forEach((src) => {
+        const im = new Image();
+        im.decoding = "async";
+        im.src = src;
+      });
+
+      function go(name) {
+        Object.values(screens).forEach((el) => {
+          el.classList.remove("active");
+          el.scrollTop = 0;
+        });
+        screens[name].classList.add("active");
+      }
+
+      function renderDots() {
+        dots.forEach((d, i) => d.classList.toggle("filled", i < pin.length));
+      }
+
+      function resetPin() {
+        pin = "";
+        renderDots();
+        locked = false;
+      }
+
+      document.getElementById("hit-padlock").addEventListener("click", () => {
+        resetPin();
+        go("pass");
+      });
+
+      document.querySelectorAll(".key").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          pin += btn.dataset.key;
+          renderDots();
+
+          if (pin.length === TARGET_PIN.length) {
+            locked = true;
+            if (pin === TARGET_PIN) {
+              setTimeout(() => {
+                go("home");
+                resetPin();
+              }, 220);
+            } else {
+              dotsEl.classList.remove("shake");
+              void dotsEl.offsetWidth;
+              dotsEl.classList.add("shake");
+              setTimeout(resetPin, 340);
+            }
+          }
+        });
+      });
+
+      document.getElementById("hit-heart").addEventListener("click", () => go("notes"));
+      document.getElementById("hit-back").addEventListener("click", () => go("home"));
+    })();
+  </script>
+</body>
+</html>
