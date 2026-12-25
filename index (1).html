@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Chelsea</title>
+  <!-- Preload semua gambar agar transisi instan & tidak patah-patah -->
+  <link rel="preload" as="image" href="lockscreen.jpg" />
+  <link rel="preload" as="image" href="passcode.jpg" />
+  <link rel="preload" as="image" href="homehub.jpg" />
+  <link rel="preload" as="image" href="notes.jpg" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0a0a0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
+
+    /* Frame HP versatile: terkunci rasio 9:19.5 di Mobile maupun Desktop
+       sehingga gambar tidak terpotong & koordinat tombol selalu akurat */
+    .phone-frame {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 19.5));
+      height: min(100dvh, calc(100vw * 19.5 / 9));
+      max-width: 430px;
+      max-height: calc(430px * 19.5 / 9);
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 520px) {
+      .phone-frame {
+        height: min(92dvh, calc(92vw * 19.5 / 9));
+        width: min(92vw, calc(92dvh * 9 / 19.5), 430px);
+        border-radius: 38px;
+      }
+    }
+
+    /* Transisi GPU-accelerated (Halus & Anti Patah-Patah) */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.35s;
+      will-change: opacity, transform;
+      pointer-events: none;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    /* Mengikuti rasio .phone-frame tanpa distorsi atau pemotongan pinggir */
+    .screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+      pointer-events: none;
+    }
+
+    /* Base Hotspot Transparan */
+    .hotspot, .key-btn {
+      touch-action: manipulation;
+    }
+
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      z-index: 10;
+      border-radius: 50%;
+    }
+
+    .hotspot:active {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(0.96);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    /* =========================================
+       1. LOCKSCREEN - TRIGGER GEMBOK
+       ========================================= */
+    #btn-lock {
+      bottom: 6.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 15%;
+      height: 7.5%;
+      border-radius: 50%;
+    }
+    #btn-lock:active {
+      transform: translateX(-50%) scale(0.94);
+    }
+
+    /* =========================================
+       2. PASSCODE (2026) - INDIKATOR & KEYPAD
+       ========================================= */
+    .pin-dots {
+      position: absolute;
+      top: 30.8%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 24px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: transparent;
+      transition: background-color 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pin-dot.filled {
+      background-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(-50%); }
+      20%, 60% { transform: translateX(calc(-50% - 10px)); }
+      40%, 80% { transform: translateX(calc(-50% + 10px)); }
+    }
+
+    .pin-dots.error {
+      animation: shake 0.36s ease;
+    }
+
+    .key-btn {
+      position: absolute;
+      width: 21%;
+      aspect-ratio: 1 / 1;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.12s ease;
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .col-1 { left: 11.5%; }
+    .col-2 { left: 39.5%; }
+    .col-3 { left: 67.5%; }
+
+    .row-1 { top: 38.2%; }
+    .row-2 { top: 50.0%; }
+    .row-3 { top: 61.8%; }
+    .row-4 { top: 73.6%; }
+
+    /* =========================================
+       3. HOMEHUB - TRIGGER EMOJI HATI
+       ========================================= */
+    #btn-heart {
+      top: 42.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26%;
+      height: 11.5%;
+      border-radius: 20px;
+    }
+    #btn-heart:active {
+      transform: translateX(-50%) scale(0.94);
+    }
+
+    /* =========================================
+       4. NOTES - TRIGGER BACK (< Notes)
+       ========================================= */
+    #btn-back {
+      top: 1.5%;
+      left: 1%;
+      width: 28%;
+      height: 6%;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    
+    <!-- LAYAR 1: LOCKSCREEN -->
+    <section id="screen-lock" class="screen active">
+      <img src="lockscreen.jpg" alt="Lockscreen" />
+      <button id="btn-lock" class="hotspot" aria-label="Tap padlock to unlock"></button>
+    </section>
+
+    <!-- LAYAR 2: PASSCODE (2026) -->
+    <section id="screen-passcode" class="screen">
+      <img src="passcode.jpg" alt="Passcode" />
+      
+      <div id="pin-dots" class="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <button class="key-btn col-1 row-1" data-num="1" aria-label="1"></button>
+      <button class="key-btn col-2 row-1" data-num="2" aria-label="2"></button>
+      <button class="key-btn col-3 row-1" data-num="3" aria-label="3"></button>
+
+      <button class="key-btn col-1 row-2" data-num="4" aria-label="4"></button>
+      <button class="key-btn col-2 row-2" data-num="5" aria-label="5"></button>
+      <button class="key-btn col-3 row-2" data-num="6" aria-label="6"></button>
+
+      <button class="key-btn col-1 row-3" data-num="7" aria-label="7"></button>
+      <button class="key-btn col-2 row-3" data-num="8" aria-label="8"></button>
+      <button class="key-btn col-3 row-3" data-num="9" aria-label="9"></button>
+
+      <button class="key-btn col-2 row-4" data-num="0" aria-label="0"></button>
+    </section>
+
+    <!-- LAYAR 3: HOME HUB -->
+    <section id="screen-home" class="screen">
+      <img src="homehub.jpg" alt="Home Hub" />
+      <button id="btn-heart" class="hotspot" aria-label="Click the heart to read"></button>
+    </section>
+
+    <!-- LAYAR 4: NOTES -->
+    <section id="screen-notes" class="screen">
+      <img src="notes.jpg" alt="Hey, Chelsea" />
+      <button id="btn-back" class="hotspot" aria-label="Back to Home"></button>
+    </section>
+
+  </div>
+
+  <script>
+    const screens = {
+      lock: document.getElementById('screen-lock'),
+      passcode: document.getElementById('screen-passcode'),
+      home: document.getElementById('screen-home'),
+      notes: document.getElementById('screen-notes')
+    };
+
+    const showScreen = (name) => {
+      Object.values(screens).forEach((s) => s.classList.remove('active'));
+      if (screens[name]) {
+        screens[name].classList.add('active');
+      }
+    };
+
+    // 1. Trigger Gembok di Lockscreen
+    document.getElementById('btn-lock').addEventListener('click', () => {
+      resetPin();
+      showScreen('passcode');
+    });
+
+    // 2. Logika Passcode (Wajib 2026)
+    const CORRECT_PIN = '2026';
+    let currentPin = '';
+    const dotsContainer = document.getElementById('pin-dots');
+    const dots = document.querySelectorAll('.pin-dot');
+    let isLocked = false;
+
+    const updateDots = () => {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('filled', index < currentPin.length);
+      });
+    };
+
+    const resetPin = () => {
+      currentPin = '';
+      updateDots();
+      dotsContainer.classList.remove('error');
+      isLocked = false;
+    };
+
+    document.querySelectorAll('.key-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isLocked || currentPin.length >= 4) return;
+
+        currentPin += btn.dataset.num;
+        updateDots();
+
+        if (currentPin.length === 4) {
+          if (currentPin === CORRECT_PIN) {
+            isLocked = true;
+            setTimeout(() => {
+              showScreen('home');
+              resetPin();
+            }, 220);
+          } else {
+            isLocked = true;
+            dotsContainer.classList.add('error');
+            setTimeout(() => {
+              resetPin();
+            }, 420);
+          }
+        }
+      });
+    });
+
+    // 3. Trigger Emoji Hati di Home Hub
+    document.getElementById('btn-heart').addEventListener('click', () => {
+      showScreen('notes');
+    });
+
+    // 4. Trigger Back (< Notes) di Halaman Notes
+    document.getElementById('btn-back').addEventListener('click', () => {
+      showScreen('home');
+    });
+  </script>
+</body>
+</html>
